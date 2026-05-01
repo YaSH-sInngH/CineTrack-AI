@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MediaType {
+  movie
+  tv
+  anime
+}
+
+enum WatchStatus {
+  watching
+  completed
+  watchlist
+  dropped
+  on_hold
+}
+
+enum MessageRole {
+  user
+  assistant
+}
+
+enum MemoryType {
+  taste
+  summary
+  conversation
+  preference
+  completion
+}
+
+// USER SYSTEM
+
+model User {
+  id         String   @id @default(uuid())
+  name       String
+  email      String   @unique
+  password   String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  preferences     UserPreference?
+  media           UserMedia[]
+  chatMessages    ChatMessage[]
+  semanticMemory  SemanticMemory[]
+
+  @@map("users")
+}
+
+model UserPreference {
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  preferredGenres  String[]  @default([]) @map("preferred_genres")
+  dislikedGenres   String[]  @default([]) @map("disliked_genres")
+  prefersAnime     Boolean   @default(false) @map("prefers_anime")
+  prefersMovies    Boolean   @default(true) @map("prefers_movies")
+  prefersSeries    Boolean   @default(true) @map("prefers_series")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("user_preferences")
+}
+
+// MEDIA SYSTEM
+
+model Media {
+  id            String    @id @default(uuid())
+  title         String
+  mediaType     MediaType @map("media_type")
+
+  tmdbId        Int?      @map("tmdb_id")
+  anilistId     Int?      @map("anilist_id")
+
+  totalSeasons  Int?      @map("total_seasons")
+  totalEpisodes Int?      @map("total_episodes")
+
+  releaseYear   Int?      @map("release_year")
+  posterUrl     String?   @map("poster_url")
+  
+  genres        String[]  @default([])
+
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  // Relations
+  userMedia     UserMedia[]
+
+  @@unique([tmdbId, mediaType])
+  @@unique([anilistId, mediaType])
+  @@index([tmdbId])
+  @@index([anilistId])
+  @@map("media")
+}
+
+model UserMedia {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  mediaId   String   @map("media_id")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  status         WatchStatus
+  currentSeason  Int?         @map("current_season")
+  currentEpisode Int?         @map("current_episode")
+
+  startedAt      DateTime?    @map("started_at")
+  completedAt    DateTime?    @map("completed_at")
+
+  rating         Int?         @db.SmallInt
+
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  episodeProgress EpisodeProgress[]
+  favorites       UserMediaFavorite[]
+
+  @@unique([userId, mediaId])
+  @@index([userId])
+  @@map("user_media")
+}
+
+model UserMediaFavorite {
+  userId    String   @map("user_id")
+  mediaId   String   @map("media_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userMedia UserMedia @relation(fields: [userId, mediaId], references: [userId, mediaId], onDelete: Cascade)
+
+  @@id([userId, mediaId])
+  @@index([userId])
+  @@map("user_media_favorites")
+}
+
+model EpisodeProgress {
+  id            String    @id @default(uuid())
+  userMediaId   String    @map("user_media_id")
+  userMedia     UserMedia @relation(fields: [userMediaId], references: [id], onDelete: Cascade)
+
+  seasonNumber  Int       @map("season_number")
+  episodeNumber Int       @map("episode_number")
+
+  watched       Boolean   @default(false)
+  watchedAt     DateTime? @map("watched_at")
+
+  @@unique([userMediaId, seasonNumber, episodeNumber])
+  @@index([userMediaId])
+  @@map("episode_progress")
+}
+
+// CHAT SYSTEM
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  userId    String      @map("user_id")
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role      MessageRole
+  content   String      @db.Text
+
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("chat_messages")
+}
+
+// SEMANTIC MEMORY (Vector DB Reference)
+
+model SemanticMemory {
+  id           String      @id @default(uuid())
+  userId       String      @map("user_id")
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  memoryType   MemoryType  @map("memory_type")
+  referenceId  String?     @map("reference_id")
+  vectorId     String      @map("vector_id") // Pinecone vector ID
+
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@index([userId, memoryType])
+  @@map("semantic_memory")
+}

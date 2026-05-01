@@ -1,0 +1,208 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+@import "tailwindcss";
+
+:root {
+  --background: 220 20% 7%;
+  --foreground: 214 32% 91%;
+  --card: 220 17% 10%;
+  --card-foreground: 214 32% 91%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 220 20% 7%;
+  --secondary: 220 14% 16%;
+  --secondary-foreground: 214 32% 91%;
+  --muted: 220 14% 14%;
+  --muted-foreground: 215 20% 55%;
+  --accent: 217 91% 60%;
+  --accent-foreground: 220 20% 7%;
+  --border: 220 13% 18%;
+  --input: 220 13% 18%;
+  --ring: 217 91% 60%;
+  --destructive: 0 72% 51%;
+  --chart-1: 217 91% 60%;
+  --chart-2: 199 89% 48%;
+  --chart-3: 172 66% 50%;
+  --chart-4: 43 74% 66%;
+  --chart-5: 27 87% 67%;
+
+  --radius: 0.625rem;
+  --radius-lg: 0.625rem;
+  --radius-md: 0.5625rem;
+  --radius-sm: 0.3125rem;
+
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-background: hsl(var(--background));
+  --color-card: hsl(var(--card));
+  --color-secondary: hsl(var(--secondary));
+  --color-text: hsl(var(--foreground));
+  --color-text-muted: hsl(var(--muted-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-dark: hsl(var(--primary) / 0.9);
+  --color-primary-active: hsl(var(--primary) / 0.8);
+  --color-border: hsl(var(--border));
+  --color-error: hsl(var(--destructive));
+  --color-accent: hsl(43 74% 66%);
+  --color-success: hsl(172 66% 50%);
+}
+
+@theme {
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  /* Border Radius */
+  --radius-xl: 1rem;
+
+  /* Font Families */
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Custom base styles */
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Fallback layout classes for auth screens */
+.auth-container {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.ui-input {
+  width: 100%;
+}
+
+.button-block {
+  display: inline-flex;
+  width: 100%;
+}
+
+.empty-state {
+  width: 100%;
+}
+
+.empty-state-content {
+  width: 100%;
+  max-width: 32rem;
+}
+
+.empty-state-description {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.search-modal-panel {
+  width: 100%;
+  max-width: 42rem;
+}
+
+.search-modal-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.media-detail-modal-panel {
+  width: 100%;
+  max-width: 34rem;
+}
+
+.media-detail-flex-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.modal-backdrop {
+  background: hsl(var(--background) / 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border);
+}
+
+/* Sonner Toast Styling */
+[data-sonner-toast] {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+
+[data-sonner-toast][data-type='success'] {
+  background: var(--color-success) !important;
+  border-color: var(--color-success) !important;
+  color: white !important;
+}
+
+[data-sonner-toast][data-type='error'] {
+  background: var(--color-error) !important;
+  border-color: var(--color-error) !important;
+  color: white !important;
+}
+
+[data-sonner-toast][data-type='info'] {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: white !important;
+}
+
+[data-sonner-toast][data-type='warning'] {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  color: white !important;
+}
+
+[data-sonner-toast] [data-content] {
+  color: inherit !important;
+}
+
+[data-sonner-toast] [data-title] {
+  color: inherit !important;
+  font-weight: 600;
+}
+
+[data-sonner-toast] [data-close-button] {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
+  color: inherit !important;
+}
+
+[data-sonner-toast] [data-close-button]:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
